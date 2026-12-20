@@ -1,0 +1,32 @@
+# Detailed workflow
+
+Follow the files through a fresh `FULL` run. Steps are grouped by branch, so some run in parallel. Paths are relative to `results/` unless marked **work only**. `demo` and `cell_A` are synthetic IDs. A supplied checkpoint can replace a generated file.
+
+| Step | Inputs | Outputs |
+| --- | --- | --- |
+| **1. Prepare alignments** | Samplesheet, indexed single-cell BAMs, matched normal and tumor BAMs or CRAMs, hg38 FASTA | Existing BAMs are reused. CRAM conversion produces `alignment/demo_normal.bam` or `alignment/demo_tumor.bam` and indexes. |
+| **2. Call germline variants** | Normal BAM and reference | 24 chromosome VCFs, such as `germline/demo.chr1.hc.vcf.gz`, merged into `germline/demo_normal.vcf.gz` |
+| **3. Select germline markers** | Merged normal VCF and dbSNP | All heterozygous markers in `germline/demo_normal.snps.het.vcf.gz` and shared markers in `germline/demo.germline_sites.tsv` |
+| **4. Prepare Conbase** | Cell IDs, single-cell BAMs and normal BAM | `conbase/preparation/` contains `Params.py`, `cell_names.txt` and `bam_path_file.run.tsv` |
+| **5. Run Conbase twice** | Prepared alignments, reference and each marker set | `single_cell_mutations.json` and `single_cell_mutations.tsv` under `conbase/calls/` for dbSNP markers and `conbase/het/` for all markers |
+| **6. Separate Conbase outputs** | The two Conbase mutation TSVs | Consensus calls in `conbase/demo.conbase.normalized.tsv` and tree sites in `conbase/het/demo.conbase_het.tsv` |
+| **7. Call single cells with HaplotypeCaller (HC)** | Each cell BAM and reference | One indexed GVCF per cell, such as `haplotypecaller/gvcf/cell_A.hc.g.vcf.gz` |
+| **8. Jointly genotype and filter** | Cell GVCFs and the unfiltered normal VCF | `haplotypecaller/subtracted.vcf.gz` after normal subtraction. `cohort.g.vcf.gz` and `joint.vcf.gz` are **work only**. |
+| **9. Normalize HC calls and select candidates** | Normal-subtracted VCF and cell IDs | `haplotypecaller/demo.hc.normalized.tsv` for consensus. Under `haplotypecaller/master_table/`, `demo.hc_candidates.tsv` records cell support and `demo.hc_sites.tsv` lists recount targets. |
+| **10. Count bulk reads** | HC targets, tumor BAM, normal BAM and reference | `counts/hc_bulk/tumor.counts` and `counts/hc_bulk/normal.counts` |
+| **11. Build the HC master table** | HC candidates and both bulk count tables | `haplotypecaller/master_table/demo.hc_master_table.tsv` with cell support, depth and allele fractions |
+| **12. Apply MT9 filters** | Master table, blacklist and four depth and allele-fraction limits | `haplotypecaller/master_table/demo.hc_mt9.clean.tsv` |
+| **13. Annotate and select HC4K sites** | MT9 table, normal BAM and reference | `haplotypecaller/master_table/demo.hc_mt9.clean_with_normal_stats.tsv` and `haplotypecaller/demo.hc4k.tsv` |
+| **14. Run SCAN2** | Cell BAMs, normal BAM, reference and SCAN2 resources | One `scan2_object.rda` per sample. `scan2/scan2_objects.path` identifies the checkpoint directory. |
+| **15. Rescue SCAN2 calls** | SCAN2 objects and sample IDs | `scan2/rescued_muts.txt` and the passing or rescued sites in `scan2/scan2.no_indels.refalt.list` |
+| **16. Recount sites in each cell** | Conbase all-marker sites, HC4K sites, SCAN2 sites, cell BAMs and reference | One `.counts` file per cell in each of `counts/conbase/`, `counts/hc4k/` and `counts/scan2/` |
+| **17. Normalize SCAN2 calls** | SCAN2 sites and their per-cell counts | `scan2/var_presence.tsv` and `scan2/demo.scan2.normalized.tsv` |
+| **18. Combine calls by cell** | Normalized Conbase, HC and SCAN2 tables | **OR consensus** in `consensus/demo.consensus_or.tsv` and caller totals in `consensus/demo.summary_metrics.tsv` |
+| **19. Select bulk exclusions** | Matched somatic VCF with explicit PASS records | `sequoia/demo.bulk_sites.tsv` containing unique PASS biallelic SNVs |
+| **20. Build tree input matrices** | The three site lists, per-cell counts and bulk exclusions | Under `sequoia/input/`, `3callersnobulk_totaldepth.tsv` (NR) and `3callersnobulk_variantdepth.tsv` (NV) |
+| **21. Reconstruct the tree** | Paired NR and NV matrices | **Phylogeny** in `sequoia/phylogeny/` with a Newick `*.treefile`, two tree PDFs and `*_assigned_to_branches.txt` |
+| **Optional. Rebuild historical presence** | Three site lists, per-cell counts and `bulk_presence` | `presence/demo.merged.tsv`, a separate wide presence table |
+
+**The tree uses the counts from step 16.** Bulk exclusion affects the tree matrices only. The OR consensus remains a separate result.
+
+[Workflow diagram](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Home) · [Selection rules](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Analysis-Methods) · [Interpret results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)

@@ -7,7 +7,7 @@ This Nextflow workflow analyzes one donor at a time. It combines three single-ce
 | Which callers support a variant in a cell? | **OR consensus** in `results/consensus/` |
 | How are cells related, and which mutations map to each branch? | **Phylogeny** in `results/sequoia/phylogeny/` |
 
-[Get started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started) · [Prepare inputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters) · [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)
+[Get started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started) · [Prepare inputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters) · [Step-by-step files](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Detailed-Workflow) · [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)
 
 ## How the workflow fits together
 
