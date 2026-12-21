@@ -32,18 +32,22 @@ In `sequoia/input/`, compare the same site and cell across the two matrices.
 
 NR = 12 and NV = 0 means none of 12 reads support the alternate allele. NR = 0 and NV = 0 means no coverage.
 
-## Intermediate results
+## What FULL publishes by default
 
-| Directory | Contents |
+| Directory | Files to keep |
 | --- | --- |
-| `alignment/` | BAMs generated from CRAMs |
-| `germline/` | Normal VCFs and germline markers |
-| `conbase/` | Preparation, calls and all-heterozygote results |
-| `haplotypecaller/gvcf/` | Newly generated per-cell GVCFs and indexes |
-| `haplotypecaller/master_table/` | Candidates, bulk measurements, MT9 sites and normal annotations |
-| `haplotypecaller/` | Normalized HC calls and generated HC4K sites |
-| `scan2/` | Rescue results, normalized calls and checkpoint information |
-| `counts/` | Per-sample read-count tables |
-| `sequoia/` | Generated bulk exclusion list, matrices and phylogeny |
+| `germline/` | `demo_normal.snps.pass.dp6.vcf.gz` and its index |
+| `conbase/` | Statistics and mutation tables in `calls/` and `het/`, plus normalized calls |
+| `haplotypecaller/` | Normalized HC calls and HC4K sites |
+| `haplotypecaller/master_table/` | HC master table and clean MT9 table |
+| `scan2/` | `analysis/call_mutations/<sample_id>/scan2_object.rda`, `object_names.txt`, rescued mutations and normalized calls |
+| `consensus/` | OR calls, missed calls by caller and summary metrics |
+| `sequoia/` | Bulk exclusions, paired depth matrices and phylogeny |
 
-A skipped stage may have no published files. Keep the supplied checkpoints and work directory for [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting).
+Only generated products appear here. Supplied checkpoints stay in their original locations. On `hardening`, the consensus TSVs use Unix line endings and both Conbase runs retain distinct folders across profiles.
+
+## Keeping intermediate files
+
+Set `"publish_intermediates": true` in `full.json` to also copy converted alignments, germline intermediates, per-cell GVCFs, read counts, annotated MT9 and requested historical presence tables. The default is `false`. Standalone entry points retain their usual outputs.
+
+This setting controls publication only. It leaves `work/` intact and does not remove earlier copies. Keep `work/` and `.nextflow/` for [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting).

@@ -1,4 +1,4 @@
-**scDNA-phylogeny · v1**
+**scDNA-phylogeny**
 
 - [Home](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Home)
 - [Getting started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started)

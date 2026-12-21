@@ -1,4 +1,4 @@
-# scDNA-phylogeny · Version 1
+# scDNA-phylogeny
 
 This Nextflow workflow analyzes one donor at a time. It combines three single-cell DNA variant callers to answer two questions.
 
@@ -9,17 +9,21 @@ This Nextflow workflow analyzes one donor at a time. It combines three single-ce
 
 [Get started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started) · [Prepare inputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters) · [Step-by-step files](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Detailed-Workflow) · [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)
 
+**Which version am I running?** The default [main branch](https://github.com/zlskidmore/scDNA-phylogeny/tree/main) includes chromosome scatter, curated outputs and `scdna-status`. The separate [hardening branch](https://github.com/zlskidmore/scDNA-phylogeny/tree/hardening) adds early sample validation, memory retries and recovery safeguards. This guide marks those differences.
+
 ## How the workflow fits together
 
 ```mermaid
 flowchart TD
     I[Prepare alignments and references] --> G[Normal germline calls]
-    I --> H[Single-cell HaplotypeCaller]
+    I --> A[Single-cell HC scatter and gather]
+    A --> H[Joint genotyping and filtering]
     I --> S[SCAN2 and rescue]
     G --> C[Conbase]
     G -->|Subtract normal sites| H
     H --> M[HC master table]
-    B[Bulk tumor and normal counts] --> M
+    H -->|Candidate sites| B[Bulk tumor and normal counts]
+    B --> M
     M --> F[MT9 and HC4K selection]
     C -->|All heterozygous markers| R[Recount sites in each cell]
     F --> R
