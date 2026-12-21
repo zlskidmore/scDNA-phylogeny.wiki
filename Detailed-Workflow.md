@@ -4,13 +4,13 @@ Follow a fresh `FULL` run for synthetic donor `demo`. Branches can run in parall
 
 | Step | Inputs | Outputs |
 | --- | --- | --- |
-| **1. Prepare alignments** | Samplesheet, indexed single-cell BAMs, matched normal and tumor BAMs or CRAMs, hg38 FASTA | Existing BAMs are reused. **Extra** — converted BAMs and indexes in `alignment/`. On `hardening` a header check validates the normal before calling. |
-| **2. Call germline variants** | Normal BAM and reference | **Extra** — 24 chromosome VCFs and the merged `germline/demo_normal.vcf.gz` |
+| **1. Prepare alignments** | Samplesheet, indexed single-cell BAMs, matched normal and tumor BAMs or CRAMs, hg38 FASTA | Existing BAMs are reused. **Extra** — converted BAMs and indexes in `alignment/`. The normal header check must pass before raw calling. |
+| **2. Call germline variants** | Normal BAM and reference | **Extra** — 24 chromosome VCFs, checked for completeness before producing the merged `germline/demo_normal.vcf.gz` |
 | **3. Select germline markers** | Merged normal VCF and dbSNP | `germline/demo_normal.snps.pass.dp6.vcf.gz` and index. **Extra** — the heterozygous VCF and `demo.germline_sites.tsv` in `germline/` |
 | **4. Prepare Conbase** | Cell IDs, single-cell BAMs and normal BAM | **Extra** — `Params.py`, `cell_names.txt` and `bam_path_file.run.tsv` under `conbase/preparation/` |
 | **5. Run Conbase twice** | Prepared alignments, reference and each marker set | `single_cell_mutations.json` and `single_cell_mutations.tsv` under `conbase/calls/` for dbSNP markers and `conbase/het/` for all markers |
 | **6. Separate Conbase outputs** | The two Conbase mutation TSVs | `conbase/demo.conbase.normalized.tsv` for consensus. **Extra** — `conbase/het/demo.conbase_het.tsv` for recounting |
-| **7. Call single cells with HaplotypeCaller (HC)** | Each cell BAM and reference | **Work only** — one shard per primary chromosome and per contiguous group of other contigs. Gather in dictionary order per cell. **Extra** — `haplotypecaller/gvcf/cell_A.hc.g.vcf.gz` and index |
+| **7. Call single cells with HaplotypeCaller (HC)** | Each cell BAM and reference | **Work only** — one shard per primary chromosome and per contiguous group of other contigs. Gather complete groups in dictionary order per cell. Verify one result per expected cell before joint calling. **Extra** — `haplotypecaller/gvcf/cell_A.hc.g.vcf.gz` and index |
 | **8. Jointly genotype and filter** | Cell GVCFs and the unfiltered normal VCF | **Work only** — `cohort.g.vcf.gz` and `joint.vcf.gz`. **Extra** — `haplotypecaller/subtracted.vcf.gz` |
 | **9. Normalize HC calls and select candidates** | Normal-subtracted VCF and cell IDs | `haplotypecaller/demo.hc.normalized.tsv`. **Extra** — `demo.hc_candidates.tsv` and `demo.hc_sites.tsv` in `haplotypecaller/master_table/` |
 | **10. Count bulk reads** | HC targets, tumor BAM, normal BAM and reference | **Extra** — `counts/hc_bulk/tumor.counts` and `counts/hc_bulk/normal.counts` |

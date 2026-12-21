@@ -41,10 +41,10 @@ NR = 12 and NV = 0 means none of 12 reads support the alternate allele. NR = 0 a
 | `haplotypecaller/` | Normalized HC calls and HC4K sites |
 | `haplotypecaller/master_table/` | HC master table and clean MT9 table |
 | `scan2/` | `analysis/call_mutations/<sample_id>/scan2_object.rda`, `object_names.txt`, rescued mutations and normalized calls |
-| `consensus/` | OR calls, missed calls by caller and summary metrics |
+| `consensus/` | `demo.consensus_or.tsv`, `demo.missed_by_caller.tsv` and `demo.summary_metrics.tsv` |
 | `sequoia/` | Bulk exclusions, paired depth matrices and phylogeny |
 
-Only generated products appear here. Supplied checkpoints stay in their original locations. On `hardening`, the consensus TSVs use Unix line endings and both Conbase runs retain distinct folders across profiles.
+Only generated products appear here. Supplied checkpoints stay in their original locations. Consensus TSVs use Unix line endings. Conbase publishes the dbSNP branch under `calls/` and the all-heterozygote branch under `het/`.
 
 ## Keeping intermediate files
 

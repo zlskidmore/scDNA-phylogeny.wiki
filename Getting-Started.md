@@ -13,14 +13,15 @@ mkdir -p "$root/runs/demo"
 cd "$root/runs/demo"
 ```
 
-This clones `main`. For a new run on `hardening`, use `git clone --branch hardening https://github.com/zlskidmore/scDNA-phylogeny.git "$project"` in place of the clone above. Use a separate checkout for each revision if runs overlap. Check the revision and Nextflow version before launching.
+Skip the clone if the checkout exists. Keep its revision unchanged during a run. Check the revision and confirm Nextflow **23.10.0**, the required version.
 
 ```bash
+export NXF_VER=23.10.0
 git -C "$project" log -1 --oneline
 nextflow -version
 ```
 
-Use Nextflow 23.10.0. The `hardening` branch enforces this exact version. If the checkout already exists, skip the clone and confirm the revision. Create `full.csv` and `full.json` using [Inputs and parameters](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters). Keep run files outside Git.
+Create `full.csv` and `full.json` using [Inputs and parameters](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters). Keep run files outside Git.
 
 ## 2. Configure the containers
 
@@ -58,13 +59,23 @@ Always specify `-entry FULL`. The default entry runs only Conbase normalization.
 From the run directory, use Python 3.6 or newer to view a snapshot or refresh it every minute.
 
 ```bash
-"$project/bin/scdna-status"
-watch -n 60 "$project/bin/scdna-status"
+python3 "$project/bin/scdna-status"
+watch -n 60 python3 "$project/bin/scdna-status"
 ```
 
 From elsewhere, pass the launch directory as an argument. The utility reads existing logs and the trace, and queries LSF for outstanding jobs. It writes no logs. Ctrl+C stops `watch` and leaves Nextflow running.
 
-`WAITING` means Nextflow registered a process but no task has appeared yet. `PENDING` means LSF has a submitted job. `SKIPPED` identifies an optional branch omitted at launch, and `CACHED` shows reuse on resume. `UNKNOWN` means the available records cannot establish the state. Counts describe observed attempts. SCAN2 reports its own step count separately.
+| Display | Meaning |
+| --- | --- |
+| `WAITING` / `SKIPPED` | Registered but awaiting tasks / optional branch omitted at launch |
+| `PENDING` / `RUNNING` | LSF has queued / started the task |
+| `CACHED` | Reused on resume |
+| `RETRY` / `FAIL` | Attempts Nextflow retried / failures without a retry |
+| `COMPLETED WITH RETRIES` | The run succeeded after retries |
+| `FINISHING AFTER FAILURE` | The run has failed. Let active tasks finish before restarting. |
+| `UNKNOWN` | Available logs or scheduler records cannot confirm the state |
+
+Counts reflect observed attempts. A process can receive more tasks later. SCAN2 reports its own steps separately. The step fraction does not estimate time remaining.
 
 For errors, inspect `nextflow.log` and `bjobs -w`.
 

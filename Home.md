@@ -9,15 +9,15 @@ This Nextflow workflow analyzes one donor at a time. It combines three single-ce
 
 [Get started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started) · [Prepare inputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters) · [Step-by-step files](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Detailed-Workflow) · [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)
 
-**Which version am I running?** The default [main branch](https://github.com/zlskidmore/scDNA-phylogeny/tree/main) includes chromosome scatter, curated outputs and `scdna-status`. The separate [hardening branch](https://github.com/zlskidmore/scDNA-phylogeny/tree/hardening) adds early sample validation, memory retries and recovery safeguards. This guide marks those differences.
+This guide follows [main](https://github.com/zlskidmore/scDNA-phylogeny/tree/main) on WashU LSF with Nextflow 23.10.0. For a running job, see [Monitor](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started#4-monitor) or [Restart and troubleshooting](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting).
 
 ## How the workflow fits together
 
 ```mermaid
 flowchart TD
-    I[Prepare alignments and references] --> G[Normal germline calls]
+    I[Prepare alignments and check normal sample] --> G[Call and gather 24 germline chromosomes]
     I --> A[Single-cell HC scatter and gather]
-    A --> H[Joint genotyping and filtering]
+    A -->|Verify all cell GVCFs| H[Joint genotyping and filtering]
     I --> S[SCAN2 and rescue]
     G --> C[Conbase]
     G -->|Subtract normal sites| H

@@ -10,7 +10,7 @@ demo,cell_A,HSC,/shared/demo/data/A.bam,library_A
 demo,cell_B,MPP,/shared/demo/data/B.bam,library_B
 ```
 
-Use at least two cells from one donor. Each BAM needs a unique basename and an adjacent `.bam.bai` index. Use a unique `cell_id` for results and the BAM read-group `SM` value for `sample_id`. Omit the latter column when both IDs match. Keep bulk alignments out of the CSV.
+Use at least two cells from one donor. For native SCAN2, use BAM basenames without spaces. Each BAM needs a unique basename and an adjacent `.bam.bai` index. Use a unique `cell_id` for results and a unique `sample_id` matching the BAM read-group `SM`. Both IDs must start with a letter or digit and may also contain dots, underscores and hyphens. The cell ID `BULK` is reserved. Omit the latter column when both IDs match. Keep bulk alignments out of the CSV.
 
 ## Run settings · full.json
 
@@ -55,12 +55,15 @@ Omit these keys to accept the defaults. Scheduling limits apply separately to ea
 | `scan2_joblimit` | `100` | Maximum outstanding Snakemake child jobs. Each can use multiple slots. |
 | `scan2_master_cpus` | `4` | CPUs for the SCAN2 parent job |
 | `sc_hc_max_forks` | `25` | Concurrent single-cell HC tasks across all cells |
-| `sc_hc_cpus` | `2` | CPUs per single-cell HC task. On `hardening`, whole-genome mode always uses four. |
+| `sc_hc_cpus` | `2` | CPUs per single-cell scatter task. Whole-genome mode uses four. |
 | `sc_hc_mode` | `"scatter"` | Use `"whole"` for one call per cell instead of chromosome tasks. |
 | `publish_intermediates` | `false` | Set to `true` for extra copies in `results/`, including GVCFs and converted BAMs. |
+| `scan2_gatk` | `"native"` | Keep SCAN2’s own GATK scheduling. The `"nextflow"` backend is experimental. |
 | `historical_cell_names` | `false` | Enable legacy name normalization for archived data only. Check that shortened names are unique. |
 
-On `hardening`, every read group in the matched normal must have one `SM` matching `normal_sample`. A mismatch stops the expensive calls early. See [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting) before changing settings on a resumed run.
+Every read group in the matched normal must have one `SM` matching `normal_sample`. This early header check covers the normal alignment only. Verify the cell sample names before launch. The workflow checks them later against GVCFs and SCAN2 objects. See [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting) before changing settings on a resumed run.
+
+The [checkpoint table](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting#reuse-completed-stages) explains when to omit the tumor alignment, MT9 settings or SCAN2 resources. To generate the separate historical presence matrix, supply `bulk_presence` and enable `publish_intermediates` to copy it into results.
 
 ## SCAN2 resource directory
 

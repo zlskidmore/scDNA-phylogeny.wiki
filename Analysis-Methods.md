@@ -14,12 +14,12 @@
 
 1. **Prepare inputs.** Map alignment sample names to cell IDs. Convert indexed bulk CRAMs to BAMs as needed.
 2. **Call germline variants.** Run HC on the normal across chromosomes 1–22, X and Y. Merge the calls, filter SNPs and select heterozygous markers. Conbase runs twice to produce the two marker-based results above.
-3. **Call single cells.** Call each primary chromosome separately. Group adjacent remaining contigs in reference order. Gather a cell’s GVCF as soon as its tasks finish, then genotype the cohort jointly, filter SNPs and remove sites overlapping normal calls.
+3. **Call single cells.** Call each primary chromosome separately. Group adjacent remaining contigs in reference order. Gather each complete cell in reference order. Verify the gathered cell IDs before joint genotyping, then filter SNPs and remove sites overlapping normal calls.
 4. **Run SCAN2.** Use the matched normal and single-cell BAMs, then rescue calls across cells at a target false discovery rate of 1%. SCAN2 uses its own GATK settings, so it runs separately from single-cell HC.
 
 ### Comparing HC modes
 
-On WashU, scatter starts at 2 CPUs and 20 GB per task with a 16 GB Java heap. On `main`, `whole` uses the same settings. On `hardening`, `whole` restores the historical 4 CPUs, 32 GB, 24 GB heap and GATK default PairHMM threading. Germline calls start at 2 CPUs and 4 GB with a 3 GB heap.
+On WashU, scatter starts at 2 CPUs and 20 GB per task with a 16 GB Java heap. Whole-genome mode (`"sc_hc_mode": "whole"`) uses the historical 4 CPUs, 32 GB, 24 GB heap and GATK default PairHMM threading. Germline calls start at 2 CPUs and 4 GB with a 3 GB heap.
 
 To compare modes, use separate run directories, the same inputs, no `gvcf_dir` and `"publish_intermediates": true`. Compare per-cell GVCF records and downstream calls. Synthetic tests verify orchestration only. Historical equivalence remains unverified.
 

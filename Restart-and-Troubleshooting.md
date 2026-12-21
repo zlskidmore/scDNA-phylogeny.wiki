@@ -16,9 +16,9 @@ nohup nextflow run "$project/main.nf" -profile washu -entry FULL \
 
 Check the log for cached and submitted tasks. Changes to scripts, inputs or process names can trigger recomputation. For a clean retest, use a new run directory and omit `-resume` and checkpoint settings.
 
-## What changes on hardening
+## Failures and retries
 
-On `main` a task failure can interrupt other jobs. On `hardening`, Nextflow lets active tasks finish before exiting unsuccessfully. SCAN2 may keep running for hours. Wait for the driver to exit before resuming. A killed driver or failed SCAN2 master still requires separate recovery.
+After a terminal task failure, the `finish` policy lets active tasks finish before Nextflow exits unsuccessfully. During this time `scdna-status` shows `FINISHING AFTER FAILURE`, then `FAILED`. A successful run that retried an earlier attempt shows `COMPLETED WITH RETRIES`. SCAN2 may keep running for hours. Wait for the driver to exit before resuming. A killed driver or failed SCAN2 master still requires separate recovery.
 
 WashU retries HaplotypeCaller up to twice when task logs identify a memory failure. An unexplained exit 137 alone does not trigger a retry. Each pair below gives requested memory and Java heap in GB.
 
@@ -28,7 +28,7 @@ WashU retries HaplotypeCaller up to twice when task logs identify a memory failu
 | Single-cell scatter | 20 / 16 | 32 / 24 | 64 / 48 |
 | Single-cell whole | 32 / 24 | 48 / 36 | 64 / 48 |
 
-Within the same `hardening` revision, changing only the SCAN2 job limit, Docker mounts or launcher heap settings keeps completed tasks eligible for reuse. On `main` those changes can cause reruns. Switching revisions can also invalidate the cache. Keep the original revision for a routine restart.
+Within the same workflow revision, changing only the SCAN2 job limit, Docker mounts or launcher heap settings keeps completed tasks eligible for reuse. Switching revisions can also invalidate the cache. Keep the original revision for a routine restart.
 
 ## Reuse completed stages
 
@@ -52,12 +52,14 @@ To skip the HC master table and MT9 branch, supply an HC checkpoint and omit the
 | --- | --- |
 | Only Conbase normalization starts | Add `-entry FULL`. |
 | No PASS SNVs | Use a hard-filtered somatic VCF. FILTER=. means the record has no PASS designation. |
+| Normal sample mismatch | Check `normal_sample` against the `SM` field in every normal read group. |
+| Incomplete scatter | Check the first failing shard in `.nextflow.log`. Local `CHECK_SCATTER` tasks verify the 24 normal chromosomes and gathered single-cell IDs. |
 | GVCF sample mismatch | Compare the VCF sample name to `sample_id` and the filename to `cell_id`. |
 | Files missing inside Docker | Check both logical and resolved paths in `LSF_DOCKER_VOLUMES`. |
 
 **Native SCAN2 has its own scheduler.** Its child jobs can outlive the Nextflow driver. Nextflow cannot resume individual Snakemake tasks. The optional `scan2_objects.path` file points into `work/` and becomes stale after cleanup. If the object set is incomplete, inspect the master and child logs before retrying. A new master may repeat work.
 
-## Identity checks on hardening
+## Identity and input checks
 
 - For `REPLAY_CALLERS`, provide a samplesheet with `donor_id`, `cell_id` and `sample_id` when VCF names differ from cell IDs. Replay verifies that all three callers describe the same cells.
 - Historical names that collapse two cells into one stop the merge. Resolve the conflicting identifiers before retrying.
