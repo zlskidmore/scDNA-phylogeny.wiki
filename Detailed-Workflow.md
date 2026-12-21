@@ -19,7 +19,7 @@ Follow a fresh `FULL` run for synthetic donor `demo`. Branches can run in parall
 | **13. Annotate and select HC4K sites** | MT9 table, normal BAM and reference | `haplotypecaller/demo.hc4k.tsv`. **Extra** — `haplotypecaller/master_table/demo.hc_mt9.clean_with_normal_stats.tsv` |
 | **14. Run SCAN2** | Cell BAMs, normal BAM, reference and SCAN2 resources | `scan2/analysis/call_mutations/<sample_id>/scan2_object.rda` and `scan2/object_names.txt` |
 | **15. Rescue SCAN2 calls** | SCAN2 objects and sample IDs | `scan2/rescued_muts.txt`. **Extra** — `scan2/scan2.no_indels.refalt.list` |
-| **16. Recount sites in each cell** | Conbase all-marker sites, HC4K sites, SCAN2 sites, cell BAMs and reference | **Extra** — one `.counts` file per cell in each of `counts/conbase/`, `counts/hc4k/` and `counts/scan2/` |
+| **16. Recount sites in each cell** and verify caller and cell IDs with `CHECK_RECOUNT` | Conbase all-marker sites, HC4K sites, SCAN2 sites, cell BAMs and reference | **Extra** — one `.counts` file per cell in each of `counts/conbase/`, `counts/hc4k/` and `counts/scan2/` |
 | **17. Normalize SCAN2 calls** | SCAN2 sites and their per-cell counts | `scan2/demo.scan2.normalized.tsv`. **Extra** — `scan2/var_presence.tsv` |
 | **18. Combine calls by cell** | Normalized Conbase, HC and SCAN2 tables | **OR consensus** in `consensus/demo.consensus_or.tsv` and caller totals in `consensus/demo.summary_metrics.tsv` |
 | **19. Select bulk exclusions** | Matched somatic VCF with explicit PASS records | `sequoia/demo.bulk_sites.tsv` containing unique PASS biallelic SNVs |

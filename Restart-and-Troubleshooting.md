@@ -20,6 +20,8 @@ Check the log for cached and submitted tasks. Changes to scripts, inputs or proc
 
 After a terminal task failure, the `finish` policy lets active tasks finish before Nextflow exits unsuccessfully. During this time `scdna-status` shows `FINISHING AFTER FAILURE`, then `FAILED`. A successful run that retried an earlier attempt shows `COMPLETED WITH RETRIES`. SCAN2 may keep running for hours. Wait for the driver to exit before resuming. A killed driver or failed SCAN2 master still requires separate recovery.
 
+If a recount task fails while SCAN2 is running, unmatched site lists and counts no longer trigger a second error that aborts SCAN2. The run still fails. Check `.nextflow.log` for the first failed task. If `CHECK_RECOUNT` reports missing or duplicate results, compare the listed caller labels and cell IDs with the requested site lists and samplesheet.
+
 WashU retries HaplotypeCaller up to twice when task logs identify a memory failure. An unexplained exit 137 alone does not trigger a retry. Each pair below gives requested memory and Java heap in GB.
 
 | Caller | Initial | Retry 1 | Retry 2 |
