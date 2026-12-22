@@ -2,6 +2,8 @@
 
 Start in `results/` unless you set a different `outdir`. The examples use the synthetic donor `demo`.
 
+With `-resume`, both cached and newly computed results overwrite matching files in the output directory. Files the current run skips may remain from an earlier run. To compare thresholds side by side, use a separate `--outdir` for each run.
+
 ## Which callers agree?
 
 Open `consensus/demo.consensus_or.tsv`. Each row describes a variant in one cell. A caller flag of 1 indicates support.

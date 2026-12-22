@@ -57,7 +57,7 @@ To skip the HC master table and MT9 branch, supply an HC checkpoint and omit the
 | Only Conbase normalization starts | Add `--entry FULL`. |
 | No PASS SNVs | Use a hard-filtered somatic VCF. FILTER=. means the record has no PASS designation. |
 | Normal sample mismatch | Check `normal_sample` against the `SM` field in every normal read group. |
-| Incomplete scatter | Check the first failing shard in `.nextflow.log`. Local `CHECK_SCATTER` tasks verify the 24 normal chromosomes and gathered single-cell IDs. |
+| Incomplete chromosome or cell set | Check the first failed task in `.nextflow.log`. Local `CHECK_SCATTER` tasks verify all 24 germline chromosomes and check that each expected cell has exactly one generated GVCF in both scatter and whole-genome modes. Joint calling requires at least two cells. |
 | GVCF sample mismatch | Compare the VCF sample name to `sample_id` and the filename to `cell_id`. |
 | Files missing inside Docker | Check both logical and resolved paths in `LSF_DOCKER_VOLUMES`. |
 
