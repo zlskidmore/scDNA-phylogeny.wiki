@@ -2,13 +2,15 @@
 
 ## Resume after a failure
 
+For a run started on Nextflow 23.10.0, keep its original checkout, environment and single-dash `-entry FULL` command. Start a fresh launch directory for 26.10.9. Cross-version cache reuse has not been validated.
+
 1. From the original run directory, check `nextflow log`, `nextflow.log` and the failed task’s `.command.err`.
 2. Check `bjobs -w` and inspect individual jobs with `bjobs -l JOB_ID`. Confirm the previous driver and any child jobs for this run have stopped.
 3. Restore the [launch environment](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started). Keep `.nextflow/`, `work/` and the original inputs. Replace the example run name below with the one from `nextflow log`.
 
 ```bash
 run_name=example_run
-nohup nextflow run "$project/main.nf" -profile washu -entry FULL \
+nohup nextflow run "$project/main.nf" -profile washu --entry FULL \
     -params-file full.json -resume "$run_name" \
     -ansi-log false -with-trace -with-report \
     > "resume-$(date +%Y%m%d-%H%M%S).log" 2>&1 &
@@ -52,7 +54,7 @@ To skip the HC master table and MT9 branch, supply an HC checkpoint and omit the
 
 | Symptom | What to check |
 | --- | --- |
-| Only Conbase normalization starts | Add `-entry FULL`. |
+| Only Conbase normalization starts | Add `--entry FULL`. |
 | No PASS SNVs | Use a hard-filtered somatic VCF. FILTER=. means the record has no PASS designation. |
 | Normal sample mismatch | Check `normal_sample` against the `SM` field in every normal read group. |
 | Incomplete scatter | Check the first failing shard in `.nextflow.log`. Local `CHECK_SCATTER` tasks verify the 24 normal chromosomes and gathered single-cell IDs. |

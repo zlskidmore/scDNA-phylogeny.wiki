@@ -9,7 +9,7 @@ This Nextflow workflow analyzes one donor at a time. It combines three single-ce
 
 [Get started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started) · [Prepare inputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters) · [Step-by-step files](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Detailed-Workflow) · [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)
 
-This guide follows [main](https://github.com/zlskidmore/scDNA-phylogeny/tree/main) on WashU LSF with Nextflow 23.10.0. For a running job, see [Monitor](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started#4-monitor) or [Restart and troubleshooting](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting).
+These instructions cover strict DSL2 on WashU LSF with Nextflow 26.10.9. Check the version in your checkout’s `nextflow.config` before launching. For a running job, see [Monitor](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started#4-monitor) or [Restart and troubleshooting](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting).
 
 ## How the workflow fits together
 
