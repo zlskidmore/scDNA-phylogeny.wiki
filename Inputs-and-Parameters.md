@@ -10,7 +10,9 @@ demo,cell_A,HSC,/shared/demo/data/A.bam,library_A
 demo,cell_B,MPP,/shared/demo/data/B.bam,library_B
 ```
 
-Use at least two cells from one donor. For native SCAN2, use BAM basenames without spaces. Each BAM needs a unique basename and an adjacent `.bam.bai` index. Use a unique `cell_id` for results and a unique `sample_id` matching the BAM read-group `SM`. Both IDs must start with a letter or digit and may also contain dots, underscores and hyphens. The cell ID `BULK` is reserved. Omit the latter column when both IDs match. Keep bulk alignments out of the CSV.
+Use at least two cells from one donor. For native SCAN2, use BAM basenames without spaces. Each BAM needs a unique basename and an adjacent `.bam.bai` index. Use a unique `cell_id` for results and a unique `sample_id` matching the BAM read-group `SM`. Both IDs must start with a letter or digit and may also contain dots, underscores and hyphens. The cell ID `BULK` is reserved. Omit `sample_id` when both IDs match. Keep bulk alignments out of the CSV.
+
+Choose the exact `cell_id` you want in the consensus, tree tips and assignment reports. Prefixes are preserved. The workflow checks each reported cell against the samplesheet, and a caller can have zero calls for a cell.
 
 ## Run settings · full.json
 
@@ -57,7 +59,9 @@ Set `phylogeny_mode` in `full.json` or pass `--phylogeny_mode singlecell` on the
 | `singlecell` | Keep | Keep once | Drop |
 | `exclude_bulk` | Keep | Drop | Drop |
 
-Choose `singlecell` to keep every site independently selected by a single-cell caller, even when the bulk VCF also contains it. All three single-cell callers still run. Every tree uses **single-cell read depths** and the OR consensus stays unchanged.
+All modes restrict tree matrices to **chromosomes 1–22, X and Y**. This restriction also applies to precomputed depth matrices. Other contigs remain eligible for consensus and variant assignment under their usual rules.
+
+Choose `singlecell` to keep every eligible site independently selected by a single-cell caller, even when the bulk VCF also contains it. All three single-cell callers still run. Every tree uses **single-cell read depths** and the OR consensus stays unchanged.
 
 `variant_assignment` defaults to `true`. After reconstruction it checks all four sources against the tree, regardless of mode. In `FULL`, you can omit both `bulk_vcf` and `bulk_sites` only with `"phylogeny_mode": "singlecell"` and `"variant_assignment": false`. HC filtering still needs the tumor and normal alignments.
 
@@ -74,7 +78,6 @@ Omit these keys to accept the defaults. Scheduling limits apply separately to ea
 | `sc_hc_mode` | `"scatter"` | Use `"whole"` for one call per cell instead of chromosome tasks. |
 | `publish_intermediates` | `false` | Set to `true` for extra copies in `results/`, including GVCFs and converted BAMs. |
 | `scan2_gatk` | `"native"` | Keep SCAN2’s own GATK scheduling. The `"nextflow"` backend is experimental. |
-| `historical_cell_names` | `false` | Enable legacy name normalization for archived data only. Check that shortened names are unique. |
 
 Every read group in the matched normal must have one `SM` matching `normal_sample`. This early header check covers the normal alignment only. Verify the cell sample names before launch. The workflow checks them later against GVCFs and SCAN2 objects. See [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting) before changing settings on a resumed run.
 

@@ -23,7 +23,7 @@ Follow a fresh `FULL` run for synthetic donor `demo`. Branches can run in parall
 | **17. Normalize SCAN2 calls** | SCAN2 sites and their per-cell counts | `scan2/demo.scan2.normalized.tsv`. **Extra** — `scan2/var_presence.tsv` |
 | **18. Combine calls by cell** | Normalized Conbase, HC and SCAN2 tables | **OR consensus** in `consensus/demo.consensus_or.tsv` and caller totals in `consensus/demo.summary_metrics.tsv` |
 | **19. Select bulk sites** | Matched somatic VCF or supplied `bulk_sites` | `sequoia/demo.bulk_sites.tsv` containing unique PASS biallelic SNVs |
-| **20. Build tree input matrices** | Per-cell counts from step 16 plus bulk sites recounted in each cell by default | Under `sequoia/input/`, `allcallers_totaldepth.tsv` (NR) and `allcallers_variantdepth.tsv` (NV) |
+| **20. Build tree input matrices** for chromosomes 1–22, X and Y | Per-cell counts from step 16 plus bulk sites recounted in each cell by default | Under `sequoia/input/`, `allcallers_totaldepth.tsv` (NR) and `allcallers_variantdepth.tsv` (NV) |
 | **21. Reconstruct the tree** | Paired NR and NV matrices | **Phylogeny** in `sequoia/phylogeny/` with a Newick `*.treefile`, two tree PDFs and `*_assigned_to_branches.txt` |
 | **22. Assign variants by source** (on by default) | Tree and single-cell counts for all four sources | Branch counts, variant matches and unique site lists in `sequoia/variant_assignment/` |
 

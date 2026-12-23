@@ -41,6 +41,8 @@ Recount each caller’s selected sites across cells. Before downstream analysis,
 
 The workflow extracts PASS biallelic SNVs from the matched somatic VCF or uses a supplied site list. By default, it recounts those sites in each cell and merges them with the three callers’ sites. The [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes) control which sites enter the total and alternate depth matrices.
 
+Only chromosomes 1–22, X and Y enter the tree. The workflow accepts chromosome names with or without the `chr` prefix and excludes alternate contigs such as `chr1_KI270707v1_random`.
+
 After Sequoia and MPBoot build the tree, a separate assignment step checks all four sources by default. A site matches a branch when every cell has coverage and exactly the cells descending from that branch have alternate reads. Changing the tree can change these matches.
 
 [Interpret the outputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs) · [Workflow diagram](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Home)

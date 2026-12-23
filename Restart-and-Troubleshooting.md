@@ -63,6 +63,7 @@ To compare [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/
 
 ## Identity and input checks
 
+- If consensus reports an unknown cell, compare the caller’s `CELL` values with the samplesheet’s `cell_id` column. Prefixes must match exactly. For assignment, tree tips must match the filenames of the per-cell count tables without the `.counts` suffix.
 - For `REPLAY_CALLERS`, provide a samplesheet with `donor_id`, `cell_id` and `sample_id` when VCF names differ from cell IDs. Replay verifies that all three callers describe the same cells.
 - Historical names that collapse two cells into one stop the merge. Resolve the conflicting identifiers before retrying.
 - A valid header-only caller table contributes no sites and keeps the cell columns. Check the caller filters if unexpected. Malformed inputs and a final depth matrix without variants still fail.
