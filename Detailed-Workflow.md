@@ -43,7 +43,7 @@ Follow a fresh `FULL` run for synthetic donor `demo`. Branches can run in parall
 | --- | --- | --- |
 | **16. Count reads at each site in every cell** and verify caller and cell IDs with `CHECK_RECOUNT` | Conbase all-marker sites, HC4K sites, SCAN2 sites, cell BAMs and reference | **Extra** — one `.counts` file per cell in each of `counts/conbase/`, `counts/hc4k/` and `counts/scan2/` |
 | **17. Normalize SCAN2 calls** | SCAN2 sites and their per-cell counts | `scan2/demo.scan2.normalized.tsv`. **Extra** — `scan2/var_presence.tsv` |
-| **18. Combine calls by cell** | Normalized Conbase, HC and SCAN2 tables | **Combined variant calls** in `consensus/demo.consensus_or.tsv` and caller totals in `consensus/demo.summary_metrics.tsv` |
+| **18. Combine calls by cell** | Normalized Conbase, HC and SCAN2 tables | **Combined variant calls** in `consensus/demo.consensus_or.tsv` plus `consensus/demo.missed_by_caller.tsv` and `consensus/demo.summary_metrics.tsv` |
 
 ## Build the tree and assign mutations
 

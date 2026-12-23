@@ -4,7 +4,7 @@
 
 ## Resume after a failure
 
-1. From the original run directory, check `nextflow log`, `nextflow.log` and the failed task’s `.command.err`.
+1. From the run directory, use `nextflow log` to identify the run name. Check `driver.log` for console output, `.nextflow.log` for the first failure and the failed task’s `.command.err` for details.
 2. Check `bjobs -w` and inspect individual jobs with `bjobs -l JOB_ID`. Confirm the previous driver and any child jobs for this run have stopped.
 3. Restore the [launch environment](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started). Keep `.nextflow/`, `work/` and the original inputs. Replace the example run name below with the one from `nextflow log`.
 
@@ -27,13 +27,13 @@ After a terminal task failure, the `finish` policy lets active tasks finish befo
 
 Check `.nextflow.log` for the first failed task. If `CHECK_RECOUNT` reports missing or duplicate results, compare the caller labels and cell IDs with the requested site lists and samplesheet.
 
-WashU retries HaplotypeCaller up to twice when task logs identify a memory failure. An unexplained exit 137 alone does not trigger a retry. Each pair below gives requested memory and Java heap in GB.
+WashU retries HaplotypeCaller up to twice when task logs identify a memory failure. An unexplained exit 137 alone does not trigger a retry. Each pair gives requested memory and Java heap in GB. CPU requests stay the same on retries.
 
-| Caller | Initial | Retry 1 | Retry 2 |
-| --- | --- | --- | --- |
-| Germline | 4 / 3 | 8 / 6 | 16 / 12 |
-| Single-cell scatter | 20 / 16 | 32 / 24 | 64 / 48 |
-| Single-cell whole | 32 / 24 | 48 / 36 | 64 / 48 |
+| Caller | Default CPUs | Initial | Retry 1 | Retry 2 |
+| --- | --- | --- | --- | --- |
+| Germline | 2 | 4 / 3 | 8 / 6 | 16 / 12 |
+| Single-cell scatter | 2 | 20 / 16 | 32 / 24 | 64 / 48 |
+| Single-cell whole | 4 | 32 / 24 | 48 / 36 | 64 / 48 |
 
 Within the same workflow revision, changing only the SCAN2 job limit, Docker mounts or launcher heap settings keeps completed tasks eligible for reuse. Switching revisions can also invalidate the cache. Keep the original revision for a routine restart.
 
@@ -55,6 +55,7 @@ To compare [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/
 
 | Symptom | What to check |
 | --- | --- |
+| `scan2: cell 'X' is absent from the samplesheet` | The workflow stops before writing combined calls. Match each caller’s `CELL` values exactly to `cell_id` in the samplesheet, including prefixes. Check the mapping from `sample_id` to `cell_id` and regenerate any mislabeled inputs. |
 | Only Conbase normalization starts | Add `--entry FULL`. |
 | No PASS SNVs | Use a hard-filtered somatic VCF. FILTER=. means the record has no PASS designation. |
 | Normal sample mismatch | Check `normal_sample` against the `SM` field in every normal read group. |
@@ -66,7 +67,7 @@ To compare [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/
 
 ## Check cell IDs and empty call tables
 
-- If the combined calls contain an unknown cell, compare the caller’s `CELL` values with the samplesheet’s `cell_id` column. Prefixes must match exactly. For assignment, tree tips must match the filenames of the per-cell count tables without the `.counts` suffix.
+- For assignment, tree tips must match the filenames of the per-cell count tables without the `.counts` suffix.
 - For `REPLAY_CALLERS`, provide a samplesheet with `donor_id`, `cell_id` and `sample_id` when VCF names differ from cell IDs. Replay verifies that all three callers describe the same cells.
 
 - A valid header-only caller table contributes no sites and keeps the cell columns. Check the caller filters if unexpected. Malformed inputs and a final depth matrix without variants still fail.

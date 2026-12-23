@@ -87,6 +87,8 @@ Omit these keys to accept the defaults. Scheduling limits apply separately to ea
 | `publish_intermediates` | `false` | Set to `true` for extra copies in `results/`, including GVCFs and converted BAMs. |
 | `scan2_gatk` | `"native"` | Keep SCAN2’s own GATK scheduling. The `"nextflow"` backend is experimental. |
 
+See [WashU memory and CPU requests](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting#failures-and-retries) for initial and retry settings. To compare HaplotypeCaller modes, use the same inputs in separate run directories, omit `gvcf_dir` and set `"publish_intermediates": true`. Compare per-cell GVCF records and downstream calls.
+
 Every read group in the matched normal must have one `SM` matching `normal_sample`. This early header check covers the normal alignment only. Verify the cell sample names before launch. The workflow checks them later against GVCFs and SCAN2 objects. See [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting) before changing settings on a resumed run.
 
 The [table of saved results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting#reuse-completed-stages) lists the inputs you can reuse in `FULL`.

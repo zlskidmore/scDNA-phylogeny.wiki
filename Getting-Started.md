@@ -61,10 +61,10 @@ A preview builds the workflow without submitting tasks. It cannot verify the con
 ```bash
 nextflow run "$project/main.nf" -profile washu --entry FULL \
     -params-file full.json -ansi-log false -with-trace -with-report \
-    > nextflow.log 2>&1
+    > driver.log 2>&1
 ```
 
-Keep Nextflow in the foreground for the lifetime of the driver job. Use a second terminal to monitor progress. Omitting `--entry FULL` runs only Conbase normalization.
+**A quiet terminal is expected.** Nextflow runs in the foreground and sends console output to `driver.log`. Keep the driver session alive. [Monitor progress](#4-monitor) with `scdna-status` in a second terminal. Omitting `--entry FULL` runs only Conbase normalization.
 
 ## 4. Monitor
 
@@ -98,6 +98,14 @@ From elsewhere, pass the launch directory as an argument. The utility reads exis
 
 Counts reflect observed attempts. A process can receive more tasks later. SCAN2 reports its own steps separately. The step fraction does not estimate time remaining.
 
-For errors, inspect `nextflow.log` and `bjobs -w`.
+## Which log should I read?
+
+| File in the run directory | When to use it |
+| --- | --- |
+| `driver.log` | Read the console output from the launch command above. Use `tail -f driver.log` to follow it. |
+| `.nextflow.log` | Inspect Nextflow’s detailed event log for the first failure. This hidden file also feeds `scdna-status`. |
+| `work/…/.command.err` | Read the failing tool’s error output in its task directory. |
+
+Run `bjobs -w` to check the scheduler. The restart example saves console output to a timestamped `resume-*.log` file.
 
 [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs) · [Restart a failed run](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting)

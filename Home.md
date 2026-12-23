@@ -26,6 +26,8 @@ flowchart TD
     class Calls,Tree,Assign result
 ```
 
+**How SCAN2 contributes to combined calls.** At each passing or rescued SCAN2 site, the workflow counts reads in each cell. A cell needs at least 6 total reads and at least 3 supporting the alternate allele for SCAN2 to support that call.
+
 The diagram shows the default run. The matched normal helps identify germline variants. The workflow also uses tumor and normal reads to filter HaplotypeCaller candidates. See the [detailed workflow](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Detailed-Workflow) for the files used at each step.
 
 ## Three questions the results answer
@@ -38,7 +40,7 @@ The diagram shows the default run. The matched normal helps identify germline va
 
 **One passing call is enough.** If only SCAN2 reports a variant in cell A, it still appears in the combined table. The `or` in `consensus_or.tsv` means Conbase **or** GATK HaplotypeCaller **or** SCAN2 reported it.
 
-**The tree uses a separate set of evidence.** Sequoia and MPBoot use single-cell read counts at selected sites. By default, these sites come from the three callers and a supplied bulk somatic variant list. [Phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes) change which sites enter the tree without changing the combined calls.
+**The tree uses a separate set of evidence.** Sequoia and MPBoot use single-cell read counts at selected sites. By default, these sites come from the three callers and a supplied bulk somatic variant list. See [how each caller contributes to the combined table and the tree](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Analysis-Methods#how-calls-and-tree-candidates-differ). [Phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes) change which sites enter the tree without changing the combined calls.
 
 [Analysis methods](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Analysis-Methods) · [Monitor a run](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started#4-monitor) · [Restart and troubleshoot](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting) · [Project repository](https://github.com/zlskidmore/scDNA-phylogeny)
 
