@@ -1,8 +1,8 @@
 # Getting started on WashU LSF
 
-Use a login node with Git and access to LSF Docker jobs. Run one donor per shared directory. Replace the example paths with locations visible to the compute nodes.
+Use one shared run directory per donor. You need Git, access to WashU LSF Docker jobs and the [input files](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters). Replace `/shared/demo` with a path visible on the login and compute nodes.
 
-## 1. Prepare the directory
+## 1. Prepare the directory on the login node
 
 ```bash
 root=/shared/demo
@@ -20,30 +20,25 @@ git -C "$project" log -1 --oneline
 grep nextflowVersion "$project/nextflow.config"
 ```
 
-Use [`zlskidmore/nextflow:26.10.9`](https://hub.docker.com/r/zlskidmore/nextflow/tags) for the Nextflow driver. It includes Java 21. Each analysis task uses its own image.
+Create `full.csv` and `full.json` in the run directory using [Inputs and parameters](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters). Keep them outside Git.
 
-On a Docker host, check the image version with
+## 2. Check the Nextflow driver and container mounts
 
-```bash
-docker run --rm zlskidmore/nextflow:26.10.9 nextflow -version
-```
+The driver runs Nextflow and submits analysis jobs to LSF. Use [`zlskidmore/nextflow:26.10.9`](https://hub.docker.com/r/zlskidmore/nextflow/tags) with Java 21. Start the driver session with access to the LSF client and shared files at the same paths as the compute nodes.
 
-For WashU, run the following commands inside a driver session with the shared filesystem mounted at the same paths as the compute nodes. The session needs access to the cluster’s LSF client and configuration. Check that it can reach the scheduler before launching.
+Inside the driver, confirm that Nextflow reports 26.10.9 and that LSF lists the `general` queue.
 
 ```bash
+root=/shared/demo
+project="$root/scDNA-phylogeny"
+cd "$root/runs/demo"
 export NXF_SYNTAX_PARSER=v2
 nextflow -version
 command -v bsub bjobs bkill
 bqueues general
 ```
 
-Keep the session alive until the workflow exits. Use the same shared launch directory when resuming.
-
-Create `full.csv` and `full.json` using [Inputs and parameters](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters). Keep run files outside Git.
-
-## 2. Configure the containers
-
-Run these commands in the same Bash session. Include any additional input locations in the mounts.
+Each analysis job runs in its own container. In the same shell, make the project, data and run directory visible to those containers. Add mounts for any files outside `$root`.
 
 ```bash
 resolved=$(realpath "$root")
@@ -73,10 +68,18 @@ Keep Nextflow in the foreground for the lifetime of the driver job. Use a second
 
 ## 4. Monitor
 
-From the run directory, use Python 3.6 or newer to view a snapshot or refresh it every minute.
+In a second terminal, set the same paths and run the status command for a snapshot.
 
 ```bash
+root=/shared/demo
+project="$root/scDNA-phylogeny"
+cd "$root/runs/demo"
 python3 "$project/bin/scdna-status"
+```
+
+To refresh every minute, run
+
+```bash
 watch -n 60 python3 "$project/bin/scdna-status"
 ```
 

@@ -1,5 +1,7 @@
 # Restart and troubleshooting
 
+**If a run failed**, resume it from the same directory. **If you are starting a new run with saved results**, go to [Reuse completed stages](#reuse-completed-stages).
+
 ## Resume after a failure
 
 1. From the original run directory, check `nextflow log`, `nextflow.log` and the failed task’s `.command.err`.
@@ -7,6 +9,9 @@
 3. Restore the [launch environment](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started). Keep `.nextflow/`, `work/` and the original inputs. Replace the example run name below with the one from `nextflow log`.
 
 ```bash
+root=/shared/demo
+project="$root/scDNA-phylogeny"
+cd "$root/runs/demo"
 run_name=example_run
 nextflow run "$project/main.nf" -profile washu --entry FULL \
     -params-file full.json -resume "$run_name" \
@@ -14,7 +19,7 @@ nextflow run "$project/main.nf" -profile washu --entry FULL \
     > "resume-$(date +%Y%m%d-%H%M%S).log" 2>&1
 ```
 
-Check the log for cached and submitted tasks. Changes to scripts, inputs or process names can trigger recomputation. For a clean retest, use a new run directory and omit `-resume` and checkpoint settings.
+Check the log for cached and submitted tasks. Changes to scripts, inputs or process names can trigger recomputation. For a clean retest, use a new run directory and omit `-resume` and saved inputs such as `gvcf_dir` or `scan2_objects`.
 
 ## Failures and retries
 
@@ -34,7 +39,7 @@ Within the same workflow revision, changing only the SCAN2 job limit, Docker mou
 
 ## Reuse completed stages
 
-Add the relevant keys to `full.json`. Use files from the same donor, reference and compatible analysis settings.
+Add the relevant keys to `full.json`. Reuse files only when the donor, reference, cell identities and analysis settings match.
 
 | Key | Supply |
 | --- | --- |
@@ -42,7 +47,7 @@ Add the relevant keys to `full.json`. Use files from the same donor, reference a
 | `scan2_objects` | Directory containing `<sample_id>/scan2_object.rda` for every cell. This skips the raw SCAN2 master. |
 | `bulk_sites` | Bulk site table with CHROM, POS, REF and ALT columns. Takes priority over `bulk_vcf`. |
 
-For `scan2_objects` use the published `results/scan2/analysis/call_mutations/` directory. To retain `results/haplotypecaller/gvcf/` or the annotated MT9 table from a `FULL` run, enable `publish_intermediates`. You can add `--publish_intermediates` to a compatible resume while the cache and work files are intact.
+For `scan2_objects` use `results/scan2/analysis/call_mutations/`. To save per-cell GVCFs for reuse, enable `publish_intermediates` and look in `results/haplotypecaller/gvcf/`. You can add `--publish_intermediates` to a compatible resume while the cache and work files are intact.
 
 To compare [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes), keep the same work directory and use `-resume` with a separate output directory for each mode. For example, append `-resume --phylogeny_mode singlecell --outdir results-singlecell` to the original command. This allows reuse of completed counts and keeps assignment reports separate.
 
@@ -59,9 +64,9 @@ To compare [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/
 
 **Native SCAN2 has its own scheduler.** Its child jobs can outlive the Nextflow driver. Nextflow cannot resume individual Snakemake tasks. The optional `scan2_objects.path` file points into `work/` and becomes stale after cleanup. If the object set is incomplete, inspect the master and child logs before retrying. A new master may repeat work.
 
-## Identity and input checks
+## Check cell IDs and empty call tables
 
-- If consensus reports an unknown cell, compare the caller’s `CELL` values with the samplesheet’s `cell_id` column. Prefixes must match exactly. For assignment, tree tips must match the filenames of the per-cell count tables without the `.counts` suffix.
+- If the combined calls contain an unknown cell, compare the caller’s `CELL` values with the samplesheet’s `cell_id` column. Prefixes must match exactly. For assignment, tree tips must match the filenames of the per-cell count tables without the `.counts` suffix.
 - For `REPLAY_CALLERS`, provide a samplesheet with `donor_id`, `cell_id` and `sample_id` when VCF names differ from cell IDs. Replay verifies that all three callers describe the same cells.
 
 - A valid header-only caller table contributes no sites and keeps the cell columns. Check the caller filters if unexpected. Malformed inputs and a final depth matrix without variants still fail.
