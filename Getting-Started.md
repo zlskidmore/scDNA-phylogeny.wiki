@@ -20,9 +20,7 @@ git -C "$project" log -1 --oneline
 grep nextflowVersion "$project/nextflow.config"
 ```
 
-If the checkout requires 23.10.0, use its original launcher and `-entry FULL`. The remaining examples require a checkout pinned to **26.10.9**.
-
-Use [`zlskidmore/nextflow:26.10.9`](https://hub.docker.com/r/zlskidmore/nextflow/tags) for the Nextflow driver. It includes Java 21. The analysis tasks still use their own images.
+Use [`zlskidmore/nextflow:26.10.9`](https://hub.docker.com/r/zlskidmore/nextflow/tags) for the Nextflow driver. It includes Java 21. Each analysis task uses its own image.
 
 On a Docker host, check the image version with
 
@@ -66,12 +64,12 @@ nextflow run "$project/main.nf" -profile washu --entry FULL \
 A preview builds the workflow without submitting tasks. It cannot verify the contents of every input or test the containers. After a successful preview, launch the run.
 
 ```bash
-nohup nextflow run "$project/main.nf" -profile washu --entry FULL \
+nextflow run "$project/main.nf" -profile washu --entry FULL \
     -params-file full.json -ansi-log false -with-trace -with-report \
-    > nextflow.log 2>&1 &
+    > nextflow.log 2>&1
 ```
 
-Always specify `--entry FULL` with two dashes. The default entry runs only Conbase normalization.
+Keep Nextflow in the foreground for the lifetime of the driver job. Use a second terminal to monitor progress. Omitting `--entry FULL` runs only Conbase normalization.
 
 ## 4. Monitor
 

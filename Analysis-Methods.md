@@ -19,9 +19,9 @@
 
 ### Comparing HC modes
 
-On WashU, scatter starts at 2 CPUs and 20 GB per task with a 16 GB Java heap. Whole-genome mode (`"sc_hc_mode": "whole"`) uses the historical 4 CPUs, 32 GB, 24 GB heap and GATK default PairHMM threading. Germline calls start at 2 CPUs and 4 GB with a 3 GB heap.
+On WashU, scatter starts at 2 CPUs and 20 GB per task with a 16 GB Java heap. Whole-genome mode (`"sc_hc_mode": "whole"`) uses 4 CPUs, 32 GB, 24 GB heap and GATK default PairHMM threading. Germline calls start at 2 CPUs and 4 GB with a 3 GB heap.
 
-To compare modes, use separate run directories, the same inputs, no `gvcf_dir` and `"publish_intermediates": true`. Compare per-cell GVCF records and downstream calls. Synthetic tests verify orchestration only. Historical equivalence remains unverified.
+To compare modes, use separate run directories, the same inputs, no `gvcf_dir` and `"publish_intermediates": true`. Compare per-cell GVCF records and downstream calls. Synthetic tests verify orchestration only.
 
 ## How HC sites enter the tree
 
@@ -33,7 +33,7 @@ To compare modes, use separate run directories, the same inputs, no `gvcf_dir` a
 | Normal annotation | Use bam-readcount and pysam to measure allele-specific mapping quality, read support and proper pairing. |
 | HC4K | Require normal depth > 14 and normal VAF < 0.1. If pysam finds alternate reads, also require an absolute bam-readcount mapping-quality difference < 5 and an alternate proper-pair fraction > 0.9. |
 
-MT9 and HC4K are inherited stage names. HC4K has no fixed site count. The original MT9 threshold calculation remains unknown. Record the chosen values with each run.
+Specify all four MT9 thresholds for each run. HC4K has no fixed site count.
 
 ## From sites to a tree
 

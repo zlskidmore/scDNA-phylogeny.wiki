@@ -1,11 +1,12 @@
 # scDNA-phylogeny
 
-This Nextflow workflow analyzes one donor at a time. It combines three single-cell DNA variant callers to answer two questions.
+This Nextflow workflow analyzes one donor at a time. It combines three single-cell DNA variant callers to reconstruct cell lineages.
 
 | Question | Start here |
 | --- | --- |
 | Which callers support a variant in a cell? | **OR consensus** in `results/consensus/` |
-| How are cells related, and which mutations map to each branch? | **Phylogeny** in `results/sequoia/phylogeny/` |
+| How are cells related? | **Phylogeny** in `results/sequoia/phylogeny/` |
+| Which variants from each source match a branch or tip? | **Variant assignment** in `results/sequoia/variant_assignment/` |
 
 [Get started](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Getting-Started) · [Prepare inputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters) · [Step-by-step files](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Detailed-Workflow) · [Find results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)
 
