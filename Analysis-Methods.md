@@ -39,6 +39,8 @@ MT9 and HC4K are inherited stage names. HC4K has no fixed site count. The origin
 
 Recount each caller’s selected sites across cells. Before downstream analysis, `CHECK_RECOUNT` verifies that each requested caller has one group of read counts and one output table directory. Each group must contain exactly one result per expected cell. Missing or duplicate results fail the check.
 
-Merge the total and alternate depth matrices. Exclude matching PASS biallelic single-nucleotide variants from the bulk somatic VCF. The workflow accepts one VCF or a prepared exclusion list for replay. Sequoia and MPBoot infer the tree and assign mutations to branches.
+The workflow extracts PASS biallelic SNVs from the matched somatic VCF or uses a supplied site list. By default, it recounts those sites in each cell and merges them with the three callers’ sites. The [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes) control which sites enter the total and alternate depth matrices.
+
+After Sequoia and MPBoot build the tree, a separate assignment step checks all four sources by default. A site matches a branch when every cell has coverage and exactly the cells descending from that branch have alternate reads. Changing the tree can change these matches.
 
 [Interpret the outputs](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs) · [Workflow diagram](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Home)

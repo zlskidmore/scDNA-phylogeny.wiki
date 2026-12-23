@@ -22,11 +22,11 @@ Follow a fresh `FULL` run for synthetic donor `demo`. Branches can run in parall
 | **16. Recount sites in each cell** and verify caller and cell IDs with `CHECK_RECOUNT` | Conbase all-marker sites, HC4K sites, SCAN2 sites, cell BAMs and reference | **Extra** — one `.counts` file per cell in each of `counts/conbase/`, `counts/hc4k/` and `counts/scan2/` |
 | **17. Normalize SCAN2 calls** | SCAN2 sites and their per-cell counts | `scan2/demo.scan2.normalized.tsv`. **Extra** — `scan2/var_presence.tsv` |
 | **18. Combine calls by cell** | Normalized Conbase, HC and SCAN2 tables | **OR consensus** in `consensus/demo.consensus_or.tsv` and caller totals in `consensus/demo.summary_metrics.tsv` |
-| **19. Select bulk exclusions** | Matched somatic VCF with explicit PASS records | `sequoia/demo.bulk_sites.tsv` containing unique PASS biallelic SNVs |
-| **20. Build tree input matrices** | The three site lists, per-cell counts and bulk exclusions | Under `sequoia/input/`, `3callersnobulk_totaldepth.tsv` (NR) and `3callersnobulk_variantdepth.tsv` (NV) |
+| **19. Select bulk sites** | Matched somatic VCF or supplied `bulk_sites` | `sequoia/demo.bulk_sites.tsv` containing unique PASS biallelic SNVs |
+| **20. Build tree input matrices** | Per-cell counts from step 16 plus bulk sites recounted in each cell by default | Under `sequoia/input/`, `allcallers_totaldepth.tsv` (NR) and `allcallers_variantdepth.tsv` (NV) |
 | **21. Reconstruct the tree** | Paired NR and NV matrices | **Phylogeny** in `sequoia/phylogeny/` with a Newick `*.treefile`, two tree PDFs and `*_assigned_to_branches.txt` |
-| **Optional. Rebuild historical presence** | Three site lists, per-cell counts and `bulk_presence` | **Extra** — `presence/demo.merged.tsv`, a separate wide presence table |
+| **22. Assign variants by source** (on by default) | Tree and single-cell counts for all four sources | Branch counts, variant matches and unique site lists in `sequoia/variant_assignment/` |
 
-**The tree uses the counts from step 16.** Bulk exclusion affects the tree matrices only. The OR consensus remains a separate result.
+The table shows the default `allcallers` run. Compare the [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes) for other site selections. Steps 20 and 22 share the bulk-site recount when both need it. The OR consensus remains a separate result.
 
 [Workflow diagram](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Home) · [Selection rules](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Analysis-Methods) · [Interpret results](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Outputs)

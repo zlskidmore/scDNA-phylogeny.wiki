@@ -31,14 +31,16 @@ flowchart TD
     C -->|dbSNP markers| O[OR consensus]
     H -->|Passing calls| O
     R -->|SCAN2 calls| O
-    R --> D[Depth matrices]
-    V[Bulk somatic VCF] -->|Exclude matching SNVs| D
+    V[Bulk somatic VCF or site list] -->|Default bulk recount| R
+    R --> D[Depth matrices by phylogeny mode]
     D --> T[Sequoia and MPBoot]
     T --> P[Tree and branch mutations]
+    R --> A[Variant assignment by source]
+    T --> A
     classDef result fill:#d9f3e8,stroke:#217354,color:#123d2d
-    class O,P result
+    class O,P,A result
 ```
 
-The tree uses read depths at selected sites. A variant can appear in the consensus and be excluded from the tree. See [Analysis methods](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Analysis-Methods) for the selection rules.
+By default, `allcallers` uses single-cell read depths at sites from all three callers and the bulk somatic list. Compare the [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes) to change which sites enter the tree. A variant can appear in the consensus and be excluded from the tree. See [Analysis methods](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Analysis-Methods) for the selection rules.
 
 All examples in this wiki are synthetic. [Project repository](https://github.com/zlskidmore/scDNA-phylogeny)

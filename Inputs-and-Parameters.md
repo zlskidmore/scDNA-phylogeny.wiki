@@ -21,6 +21,7 @@ Use at least two cells from one donor. For native SCAN2, use BAM basenames witho
   "normal_bam": "/shared/demo/data/normal.bam",
   "normal_sample": "demo_normal",
   "tumor_cram": "/shared/demo/data/tumor.cram",
+  "phylogeny_mode": "allcallers",
   "bulk_vcf": "/shared/demo/data/somatic.hard-filtered.vcf.gz",
   "fasta": "/shared/demo/ref/hg38.fa",
   "dbsnp": "/shared/demo/ref/common.vcf.gz",
@@ -39,12 +40,26 @@ Use at least two cells from one donor. For native SCAN2, use BAM basenames witho
 | --- | --- |
 | `normal_bam` or `cram` | Choose one matched normal alignment. `normal_sample` defaults to `<donor_id>_normal`. |
 | `tumor_bam` or `tumor_cram` | Choose one tumor alignment for the HC master table. BAM and CRAM require adjacent `.bai` and `.crai` indexes respectively. |
-| `bulk_vcf` | Matched somatic VCF with explicit PASS calls. A dot in FILTER does not qualify. |
+| `bulk_vcf` | Matched somatic VCF with explicit PASS calls, or supply `bulk_sites`. See exceptions below. |
 | `fasta`, `dbsnp` | Matching hg38 resources. For this example include `hg38.fa.fai`, `hg38.dict` and `common.vcf.gz.tbi`. |
 | `scan2_resources` | Supply the directory below for raw SCAN2. The default GATK backend is `native`. |
 | `hc_mt9_blacklist` | Plain or gzipped hg38 BED with matching chromosome names. |
 | Four `hc_mt9_max_*` values | Inclusive limits for tumor and normal. Use positive integer depths and VAF fractions from 0 to 1. There are **no default thresholds**. |
 | `outdir` | Optional. Defaults to `results`. |
+
+## Phylogeny modes
+
+Set `phylogeny_mode` in `full.json` or pass `--phylogeny_mode singlecell` on the command line. The table shows which sites enter the tree matrices before Sequoia filtering.
+
+| Mode | Single-cell only | Found in both | Bulk only |
+| --- | --- | --- | --- |
+| `allcallers` (default) | Keep | Keep once | Keep |
+| `singlecell` | Keep | Keep once | Drop |
+| `exclude_bulk` | Keep | Drop | Drop |
+
+Choose `singlecell` to keep every site independently selected by a single-cell caller, even when the bulk VCF also contains it. All three single-cell callers still run. Every tree uses **single-cell read depths** and the OR consensus stays unchanged.
+
+`variant_assignment` defaults to `true`. After reconstruction it checks all four sources against the tree, regardless of mode. In `FULL`, you can omit both `bulk_vcf` and `bulk_sites` only with `"phylogeny_mode": "singlecell"` and `"variant_assignment": false`. HC filtering still needs the tumor and normal alignments.
 
 ## Optional settings
 
@@ -63,7 +78,7 @@ Omit these keys to accept the defaults. Scheduling limits apply separately to ea
 
 Every read group in the matched normal must have one `SM` matching `normal_sample`. This early header check covers the normal alignment only. Verify the cell sample names before launch. The workflow checks them later against GVCFs and SCAN2 objects. See [recovery](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting) before changing settings on a resumed run.
 
-The [checkpoint table](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting#reuse-completed-stages) explains when to omit the tumor alignment, MT9 settings or SCAN2 resources. To generate the separate historical presence matrix, supply `bulk_presence` and enable `publish_intermediates` to copy it into results.
+The [checkpoint table](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Restart-and-Troubleshooting#reuse-completed-stages) lists the inputs you can reuse in `FULL`.
 
 ## SCAN2 resource directory
 

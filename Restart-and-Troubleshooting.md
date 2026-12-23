@@ -42,13 +42,11 @@ Add the relevant keys to `full.json`. Use files from the same donor, reference a
 | --- | --- |
 | `gvcf_dir` | Directory containing `<cell_id>.hc.g.vcf.gz` and its `.tbi` for every cell. Joint calling checks the sample names. |
 | `scan2_objects` | Directory containing `<sample_id>/scan2_object.rda` for every cell. This skips the raw SCAN2 master. |
-| `hc_annotated` | Normal-annotated MT9 table for HC4K selection. Takes priority over `hc4k_sites`. |
-| `hc4k_sites` | Verified HC site table with CHROM, POS, REF and ALT columns. |
-| `bulk_sites` | Four-column bulk exclusion table in the same format. Takes priority over `bulk_vcf`. |
+| `bulk_sites` | Bulk site table with CHROM, POS, REF and ALT columns. Takes priority over `bulk_vcf`. |
 
 For `scan2_objects` use the published `results/scan2/analysis/call_mutations/` directory. To retain `results/haplotypecaller/gvcf/` or the annotated MT9 table from a `FULL` run, enable `publish_intermediates`. You can add `--publish_intermediates` to a compatible resume while the cache and work files are intact.
 
-To skip the HC master table and MT9 branch, supply an HC checkpoint and omit the tumor alignment, blacklist and four MT9 limits. Keep the single-cell BAMs for other stages.
+To compare [phylogeny modes](https://github.com/zlskidmore/scDNA-phylogeny/wiki/Inputs-and-Parameters#phylogeny-modes), keep the same work directory and use `-resume` with a separate output directory for each mode. For example, append `-resume --phylogeny_mode singlecell --outdir results-singlecell` to the original command. This allows reuse of completed counts and keeps assignment reports separate.
 
 ## Common problems
 
